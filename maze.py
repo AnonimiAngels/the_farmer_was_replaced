@@ -4,18 +4,18 @@
 def do_maze(iterations=1):
 	# Define some geometry help for later
 	opp = {North: South, East: West,
-	       South: North, West: East}
+		   South: North, West: East}
 	dx = {North: 0, East: 1, South: 0, West: -1}
 	dy = {North: 1, East: 0, South: -1, West: 0}
 
 	# Start a Maze.
-	num_fertilizer(iterations + iterations * 0.25)
+	substance = get_world_size() * 2**(num_unlocked(Unlocks.Mazes) - 1)
 	clear()
 	move_to_origin()
 	harvest()
 	plant(Entities.Bush)
 	while get_entity_type() == Entities.Bush:
-		use_item(Items.Fertilizer)
+		use_item(Items.Weird_Substance, substance)
 		
 
 	x, y = get_pos_x(), get_pos_y()
@@ -26,13 +26,13 @@ def do_maze(iterations=1):
 				# We've hit the recycling limit.
 				iterations = 0
 				break
+			use_item(Items.Weird_Substance, substance)
 			goalx, goaly = measure()
 			# Recycle the maze
 			iterations -= 1
 			if iterations <= 0:
 				break
-			while not use_item(Items.Fertilizer):
-				pass
+
 
 		# Use depth-first search, but avoid cycles by keeping
 		# track of where we've been, and not revisiting those.
@@ -125,14 +125,27 @@ def checkmove(X,Y):
 		return True
 	return False
 
-# This function will farm pumpkins until we have the desired amount of fertilizer.
-def num_fertilizer(num):
-	missing = num - num_items(Items.Fertilizer)
-	if missing <= 0:
-		return
-	# We need 10 pumpkins to get 1 fertilizer
-	farm_pumpkins(missing * 10)
-	trade(Items.Fertilizer, missing)
+
+	
+def move_to(x,y):
+	distance_east = x - get_pos_x() 
+	distance_north = y - get_pos_y()
+	size = get_world_size()
+	if distance_east < size / 2 or (distance_east < 0 and abs(distance_east) > size / 2):
+		move_direction = East
+	else:
+		move_direction = West
+	while get_pos_x() != x:
+		move(move_direction)
+	if distance_north < size / 2 or (distance_north < 0 and abs(distance_north) > size / 2):
+		move_direction = North
+	else:
+		move_direction = South
+	while get_pos_y() != y:
+		move(move_direction)
+			
+def move_to_origin():
+	move_to(0, 0)
 
 iterations = 299
 do_maze(iterations)
